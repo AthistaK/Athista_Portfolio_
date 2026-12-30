@@ -118,6 +118,14 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  // Sync reduced-motion preference dynamically
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   // Brisk cinematic arrival glide once scene finishes loading
   useEffect(() => {
     if (!ready) return;
@@ -399,7 +407,7 @@ export default function App() {
 
           <button
             type="button"
-            className="hud-pill"
+            className="hud-pill hud-motion-btn"
             onClick={() => setReducedMotion((v) => !v)}
             title="Toggle Reduced Motion"
             aria-label="Toggle Reduced Motion"
@@ -411,23 +419,24 @@ export default function App() {
           {!atIntro && (
             <button
               type="button"
-              className="hud-pill"
+              className="hud-pill hud-origin-btn"
               onClick={handleReturnStart}
               title="Return to Start"
+              aria-label="Return to Origin"
             >
               <RotateCcw size={13} />
               <span className="hide-sm">Origin</span>
             </button>
           )}
 
-          <div className="hud-pill" aria-label="Current station number">
+          <div className="hud-pill hud-counter" aria-label="Current station number">
             <span className="hud-index">0{activeStation.index + 1}</span>
             <span style={{ color: '#64748b' }}>/ 07</span>
           </div>
 
           <button
             type="button"
-            className="hud-pill is-accent"
+            className="hud-pill is-accent hud-menu-btn"
             onClick={() => setMenuOpen(true)}
             aria-label="Open station menu"
           >

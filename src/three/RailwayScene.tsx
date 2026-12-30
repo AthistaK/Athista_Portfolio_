@@ -101,18 +101,22 @@ const CameraRig: React.FC<CameraRigProps> = ({
     const frame = getRailFrame(u);
     const key = sampleCamKey(p);
 
-    const mobilePull = isMobile ? 1.28 : 1.0;
+    const mobilePull = isMobile ? 1.52 : 1.0;
 
     // Gentle subtle breathing sway during arrival before boarding
     const sway =
-      !hasBoarded && !reducedMotion ? Math.sin(clock.elapsedTime * 0.45) * 1.1 : 0;
+      !hasBoarded && !reducedMotion ? Math.sin(clock.elapsedTime * 0.45) * (isMobile ? 0.45 : 1.1) : 0;
 
     // Compute desired camera world position in local rail frame
     // Note: positive `forwardAlongTrack` looks down the track (-Z direction -> +frame.tan)
+    // On mobile portrait viewports, pull back further, center horizontally, and elevate slightly
+    // so the train and key architecture stay framed in the upper half above bottom cards.
+    const rightScale = isMobile ? 0.68 : 1.0;
+    const upScale = isMobile ? 1.18 : 1.0;
     desiredPos
       .copy(frame.pos)
-      .addScaledVector(frame.right, key.offset[0] * mobilePull + sway)
-      .addScaledVector(frame.up, key.offset[1] * (isMobile ? 1.12 : 1.0))
+      .addScaledVector(frame.right, key.offset[0] * mobilePull * rightScale + sway)
+      .addScaledVector(frame.up, key.offset[1] * upScale + (isMobile ? 1.1 : 0))
       .addScaledVector(frame.tan, key.offset[2] * mobilePull);
 
     // Subtle pointer parallax on desktop for tactile depth
@@ -123,10 +127,13 @@ const CameraRig: React.FC<CameraRigProps> = ({
 
     // Track slightly ahead during arrival glide so the train rushes gracefully into view
     const trainLeadShift = arrivalRef.current * 4.5;
+    // Lower look-at Y on mobile shifts the train upward into the visible space above bottom cards
+    const lookRight = isMobile ? key.look[0] * 0.25 : key.look[0];
+    const lookUp = isMobile ? Math.max(0.2, key.look[1] - 1.55) : key.look[1];
     desiredLook
       .copy(frame.pos)
-      .addScaledVector(frame.right, key.look[0])
-      .addScaledVector(frame.up, key.look[1])
+      .addScaledVector(frame.right, lookRight)
+      .addScaledVector(frame.up, lookUp)
       .addScaledVector(frame.tan, key.look[2] + trainLeadShift);
 
     const lerpRate = reducedMotion ? 1.0 : 1 - Math.exp(-6.2 * dt);
@@ -138,8 +145,8 @@ const CameraRig: React.FC<CameraRigProps> = ({
 
     // Subtle cinematic FOV punch proportional to real train speed for sensation of velocity
     if (camera instanceof THREE.PerspectiveCamera) {
-      const baseFov = isMobile ? 54 : 46;
-      const speedBoost = reducedMotion ? 0 : Math.min(7.5, speedRef.current / 36);
+      const baseFov = isMobile ? 64 : 46;
+      const speedBoost = reducedMotion ? 0 : Math.min(isMobile ? 4.5 : 7.5, speedRef.current / 36);
       camera.fov = THREE.MathUtils.lerp(camera.fov, baseFov + speedBoost, 0.1);
       camera.updateProjectionMatrix();
     }
@@ -189,8 +196,8 @@ export const RailwayScene: React.FC<RailwaySceneProps> = ({
   return (
     <Canvas
       shadows={!isMobile}
-      dpr={isMobile ? [1, 1.35] : [1, 1.75]}
-      camera={{ fov: isMobile ? 54 : 46, near: 0.4, far: 520, position: [6.4, 3.6, -15.8] }}
+      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
+      camera={{ fov: isMobile ? 64 : 46, near: 0.4, far: 520, position: isMobile ? [6.4, 4.8, -24.0] : [6.4, 3.6, -15.8] }}
       gl={{
         antialias: true,
         powerPreference: 'high-performance',
@@ -205,7 +212,7 @@ export const RailwayScene: React.FC<RailwaySceneProps> = ({
       <ExposureRig exposure={themeCfg.exposure} />
 
       {/* Theme-synchronized IBL reflections */}
-      <Environment key={theme} resolution={512} frames={1}>
+      <Environment key={theme} resolution={isMobile ? 256 : 512} frames={1}>
         <Lightformer
           form="rect"
           intensity={themeCfg.envKeyIntensity}
@@ -245,7 +252,7 @@ export const RailwayScene: React.FC<RailwaySceneProps> = ({
       <SpeedStreaks
         progressRef={progressRef}
         speedRef={speedRef}
-        reducedMotion={reducedMotion}
+        reducedMotion={reducedMotion || isMobile}
       />
 
       <Station01Arrival />
