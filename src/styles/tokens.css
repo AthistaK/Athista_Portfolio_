@@ -1,0 +1,45 @@
+:root {
+  /* Cinematic Heritage Transit Colour Palette */
+  --blush: #e9a6a6;
+  --peach: #f3b99d;
+  --cream: #fff1d8;
+  --cream-soft: #fdf5e7;
+  --terracotta: #c97857;
+  --terracotta-dark: #a65c3e;
+  --olive: #85865c;
+  --olive-dark: #636443;
+  --brown: #49332d;
+  --charcoal-brown: #292523;
+
+  /* Surface & Ink tokens */
+  --bg-void: #f5dfca;
+  --bg-panel: #fbf1df;
+  --bg-surface-muted: #f2e2c9;
+  --bg-surface-hover: rgba(201, 120, 87, 0.14);
+
+  --ink: #292523;
+  --ink-secondary: #49332d;
+  --ink-muted: #6e544b;
+
+  --border-subtle: rgba(73, 51, 45, 0.16);
+  --border-strong: rgba(73, 51, 45, 0.28);
+  --border-terracotta: rgba(201, 120, 87, 0.5);
+  --shadow-editorial: 0 22px 54px rgba(41, 37, 35, 0.16), 0 2px 8px rgba(73, 51, 45, 0.08);
+  --shadow-soft: 0 10px 26px rgba(41, 37, 35, 0.11);
+
+  /* Editorial Serif Display + Clean Modern Sans */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Z-Layers */
+  --z-canvas: 1;
+  --z-scroll: 2;
+  --z-intro: 22;
+  --z-hud: 36;
+  --z-drawer: 60;
+  --z-loader: 100;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
